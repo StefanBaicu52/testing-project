@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ vehicle.brand }} {{ vehicle.model }} — Fleet Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0b;
+      --surface: #111113;
+      --surface2: #16161a;
+      --border: #1e1e22;
+      --accent: #e8c547;
+      --text: #f0ece4;
+      --muted: #7a7672;
+      --green: #4caf7d;
+      --orange: #e88c47;
+      --red: #e05555;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+    }
+
+    nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      height: 60px;
+    }
+
+    .nav-brand {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px;
+      letter-spacing: 3px;
+      color: var(--accent);
+    }
+
+    main { max-width: 960px; margin: 0 auto; padding: 40px 32px; }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: color 0.2s;
+      margin-bottom: 32px;
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+    }
+
+    .back-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+    .vehicle-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 40px;
+      gap: 24px;
+    }
+
+    .vehicle-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 64px;
+      line-height: 1;
+      letter-spacing: 2px;
+    }
+
+    .vehicle-type-label {
+      font-size: 12px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 8px 16px;
+      font-weight: 500;
+    }
+
+    .status-badge::before {
+      content: '';
+      width: 8px; height: 8px;
+      border-radius: 50%;
+    }
+
+    .status-available { color: var(--green); background: rgba(76,175,125,0.1); border: 1px solid rgba(76,175,125,0.3); }
+    .status-available::before { background: var(--green); }
+    .status-in_use { color: var(--orange); background: rgba(232,140,71,0.1); border: 1px solid rgba(232,140,71,0.3); }
+    .status-in_use::before { background: var(--orange); }
+    .status-maintenance { color: var(--red); background: rgba(224,85,85,0.1); border: 1px solid rgba(224,85,85,0.3); }
+    .status-maintenance::before { background: var(--red); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+
+    .detail-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 28px;
+      position: relative;
+    }
+
+    .detail-card-title {
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .detail-row:last-child { border-bottom: none; }
+
+    .detail-key { color: var(--muted); }
+    .detail-val { font-weight: 500; }
+
+    .fuel-section {
+      margin-top: 16px;
+    }
+
+    .fuel-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .fuel-bar {
+      height: 6px;
+      background: var(--border);
+      position: relative;
+    }
+
+    .fuel-fill {
+      position: absolute;
+      top: 0; left: 0; bottom: 0;
+      background: var(--accent);
+    }
+
+    .fuel-fill.low { background: var(--red); }
+    .fuel-fill.medium { background: var(--orange); }
+
+    /* History timeline */
+    .history-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 28px;
+    }
+
+    .timeline { margin-top: 8px; }
+
+    .timeline-item {
+      display: flex;
+      gap: 16px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .timeline-item:last-child { border-bottom: none; }
+
+    .timeline-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+
+    .timeline-from { color: var(--muted); }
+    .timeline-to { color: var(--text); font-weight: 500; }
+    .timeline-arrow { color: var(--accent); }
+    .timeline-time { color: var(--muted); font-size: 11px; margin-top: 2px; }
+
+    .empty-history {
+      color: var(--muted);
+      font-size: 13px;
+      padding: 20px 0;
+      text-align: center;
+    }
+
+    .id-note {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 32px;
+      font-family: 'Courier New', monospace;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-brand">Fleet Manager</div>
+    <span style="font-size:13px;color:var(--muted)">{{ username }}</span>
+  </nav>
+
+  <main>
+    <a href="/dashboard" class="back-btn" id="back-btn">← Back to Fleet</a>
+
+    <div class="vehicle-header">
+      <div>
+        <div class="vehicle-type-label" id="vehicle-type">{{ vehicle.vehicle_type() }}</div>
+        <div class="vehicle-name" id="vehicle-brand">{{ vehicle.brand }}<br>{{ vehicle.model }}</div>
+      </div>
+      <div>
+        <span class="status-badge status-{{ vehicle.status }}" id="current-status">
+          {{ vehicle.status|replace('_', ' ') }}
+        </span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Core Info -->
+      <div class="detail-card">
+        <div class="detail-card-title">Vehicle Details</div>
+        <div class="detail-row">
+          <span class="detail-key">Brand</span>
+          <span class="detail-val" id="detail-brand">{{ vehicle.brand }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-key">Model</span>
+          <span class="detail-val" id="detail-model">{{ vehicle.model }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-key">Year</span>
+          <span class="detail-val">{{ vehicle.year }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-key">Max Speed</span>
+          <span class="detail-val">{{ vehicle.max_speed }} km/h</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-key">Type</span>
+          <span class="detail-val">{{ vehicle.vehicle_type() }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-key">Created</span>
+          <span class="detail-val">{{ vehicle.created_at[:10] }}</span>
+        </div>
+        <div class="fuel-section">
+          <div class="fuel-label">
+            <span>Fuel / Battery Level</span>
+            <span>{{ vehicle.fuel_level|int }}%</span>
+          </div>
+          <div class="fuel-bar">
+            <div class="fuel-fill {% if vehicle.fuel_level < 25 %}low{% elif vehicle.fuel_level < 50 %}medium{% endif %}"
+                 style="width:{{ vehicle.fuel_level }}%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Type-specific / Description -->
+      <div class="detail-card">
+        <div class="detail-card-title">Specifications</div>
+        <div class="detail-row">
+          <span class="detail-key">Description</span>
+          <span class="detail-val" style="font-size:13px;text-align:right;max-width:200px">
+            {{ vehicle.describe() }}
+          </span>
+        </div>
+        {% if vehicle.vehicle_type() == 'Car' %}
+        <div class="detail-row">
+          <span class="detail-key">Doors</span>
+          <span class="detail-val">{{ vehicle.num_doors }}</span>
+        </div>
+        {% endif %}
+        {% if vehicle.vehicle_type() == 'ElectricCar' %}
+        <div class="detail-row">
+          <span class="detail-key">Battery</span>
+          <span class="detail-val">{{ vehicle.battery_capacity_kwh }} kWh</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-key">Range</span>
+          <span class="detail-val">{{ vehicle.range_km }} km</span>
+        </div>
+        {% endif %}
+        {% if vehicle.vehicle_type() == 'Truck' %}
+        <div class="detail-row">
+          <span class="detail-key">Payload</span>
+          <span class="detail-val">{{ vehicle.payload_tons }} tons</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-key">Axles</span>
+          <span class="detail-val">{{ vehicle.num_axles }}</span>
+        </div>
+        {% endif %}
+        <div class="detail-row">
+          <span class="detail-key">Status changes</span>
+          <span class="detail-val">{{ vehicle.status_history|length }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status History -->
+    <div class="history-card">
+      <div class="detail-card-title">Status History</div>
+      <div class="timeline">
+        {% if vehicle.status_history %}
+          {% for entry in vehicle.status_history|reverse %}
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div>
+              <div>
+                <span class="timeline-from">{{ entry.from }}</span>
+                <span class="timeline-arrow"> → </span>
+                <span class="timeline-to">{{ entry.to }}</span>
+              </div>
+              <div class="timeline-time">{{ entry.timestamp[:19]|replace('T', ' ') }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-history">No status changes recorded yet.</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="id-note">Vehicle ID: {{ vehicle.id }}</div>
+  </main>
+</body>
+</html>

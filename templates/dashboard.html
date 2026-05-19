@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Car Fleet Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0b;
+      --surface: #111113;
+      --surface2: #16161a;
+      --border: #1e1e22;
+      --accent: #e8c547;
+      --accent-dim: rgba(232,197,71,0.1);
+      --text: #f0ece4;
+      --muted: #7a7672;
+      --green: #4caf7d;
+      --orange: #e88c47;
+      --red: #e05555;
+      --blue: #5b9ae8;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── Navbar ── */
+    nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      height: 60px;
+    }
+
+    .nav-brand {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px;
+      letter-spacing: 3px;
+      color: var(--accent);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .nav-right a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .nav-right a:hover { color: var(--text); }
+
+    .logout-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 14px;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+
+    .logout-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ── Main layout ── */
+    main { max-width: 1280px; margin: 0 auto; padding: 40px 32px; }
+
+    .page-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 32px;
+    }
+
+    .page-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 52px;
+      letter-spacing: 2px;
+      line-height: 1;
+    }
+
+    .page-subtitle { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+    .add-btn {
+      background: var(--accent);
+      color: #0a0a0b;
+      border: none;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 16px;
+      letter-spacing: 2px;
+      padding: 14px 28px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .add-btn:hover { opacity: 0.85; }
+
+    /* ── Stats row ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 20px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 36px;
+      line-height: 1;
+    }
+
+    /* ── Filters ── */
+    .filters {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .filters input, .filters select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .filters input:focus, .filters select:focus { border-color: var(--accent); }
+    .filters input { width: 220px; }
+
+    .filter-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      padding: 10px 18px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .clear-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .clear-btn:hover { color: var(--text); }
+
+    /* ── Table ── */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead tr {
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      text-align: left;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 16px 20px;
+      font-weight: 500;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--surface2); }
+
+    td {
+      padding: 16px 20px;
+      font-size: 14px;
+      vertical-align: middle;
+    }
+
+    .type-badge {
+      display: inline-block;
+      font-size: 10px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      font-weight: 500;
+    }
+
+    .status-badge::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+    }
+
+    .status-available { color: var(--green); background: rgba(76,175,125,0.1); }
+    .status-available::before { background: var(--green); }
+    .status-in_use { color: var(--orange); background: rgba(232,140,71,0.1); }
+    .status-in_use::before { background: var(--orange); }
+    .status-maintenance { color: var(--red); background: rgba(224,85,85,0.1); }
+    .status-maintenance::before { background: var(--red); }
+
+    .fuel-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .fuel-bar {
+      width: 60px;
+      height: 4px;
+      background: var(--border);
+      position: relative;
+    }
+
+    .fuel-fill {
+      position: absolute;
+      top: 0; left: 0; bottom: 0;
+      background: var(--accent);
+      transition: width 0.3s;
+    }
+
+    .fuel-fill.low { background: var(--red); }
+    .fuel-fill.medium { background: var(--orange); }
+
+    .action-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .action-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      padding: 6px 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+      text-decoration: none;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .action-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .action-btn.danger:hover { border-color: var(--red); color: var(--red); }
+
+    /* ── Modal ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 40px;
+      position: relative;
+      animation: modalIn 0.2s ease;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--accent);
+    }
+
+    .modal-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 32px;
+      letter-spacing: 2px;
+      margin-bottom: 28px;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px; right: 20px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 22px;
+      cursor: pointer;
+      line-height: 1;
+      transition: color 0.2s;
+    }
+
+    .modal-close:hover { color: var(--text); }
+
+    .form-field { margin-bottom: 16px; }
+
+    .form-field label {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .form-field input,
+    .form-field select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-field input:focus,
+    .form-field select:focus { border-color: var(--accent); }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .submit-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #0a0a0b;
+      border: none;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 18px;
+      letter-spacing: 2px;
+      padding: 14px;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: opacity 0.2s;
+    }
+
+    .submit-btn:hover { opacity: 0.85; }
+
+    .modal-error {
+      background: rgba(224,85,85,0.1);
+      border: 1px solid var(--red);
+      color: var(--red);
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .modal-error.visible { display: block; }
+
+    /* Type-specific fields */
+    .type-fields { display: none; }
+    .type-fields.visible { display: block; }
+
+    option { background: #111; }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px;
+      color: var(--muted);
+    }
+
+    .empty-state .empty-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.4; }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="nav-brand">Fleet Manager</div>
+    <div class="nav-right">
+      <span>Logged in as <strong style="color:var(--text)">{{ username }}</strong></span>
+      <a href="/logout" class="logout-btn">Logout</a>
+    </div>
+  </nav>
+
+  <main>
+    <div class="page-header">
+      <div>
+        <div class="page-title">Vehicle Fleet</div>
+        <div class="page-subtitle">Manage and monitor your entire fleet</div>
+      </div>
+      <button class="add-btn" onclick="openAddModal()">+ Add Vehicle</button>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row" id="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Total Vehicles</div>
+        <div class="stat-value" style="color:var(--accent)">{{ vehicles|length }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Available</div>
+        <div class="stat-value" style="color:var(--green)">
+          {{ vehicles|selectattr('status','equalto','available')|list|length }}
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">In Use</div>
+        <div class="stat-value" style="color:var(--orange)">
+          {{ vehicles|selectattr('status','equalto','in_use')|list|length }}
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Maintenance</div>
+        <div class="stat-value" style="color:var(--red)">
+          {{ vehicles|selectattr('status','equalto','maintenance')|list|length }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <form class="filters" method="GET" action="/dashboard" id="filter-form">
+      <input type="text" id="brand-search" name="brand" placeholder="Search by brand…"
+             value="{{ brand_filter }}" oninput="scheduleFilter()">
+      <select id="status-select" name="status" onchange="this.form.submit()">
+        <option value="">All statuses</option>
+        {% for s in all_statuses %}
+          <option value="{{ s }}" {% if s == status_filter %}selected{% endif %}>{{ s|replace('_',' ')|title }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="filter-btn">Filter</button>
+      <a href="/dashboard" class="clear-btn">Clear</a>
+    </form>
+
+    <!-- Table -->
+    <div class="table-wrap">
+      <table id="vehicles-table">
+        <thead>
+          <tr>
+            <th>Brand / Model</th>
+            <th>Type</th>
+            <th>Year</th>
+            <th>Max Speed</th>
+            <th>Fuel / Battery</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="vehicles-tbody">
+          {% if vehicles %}
+            {% for v in vehicles %}
+            <tr id="row-{{ v.id }}">
+              <td>
+                <div style="font-weight:500">{{ v.brand }}</div>
+                <div style="color:var(--muted);font-size:13px">{{ v.model }}</div>
+              </td>
+              <td><span class="type-badge">{{ v.vehicle_type() }}</span></td>
+              <td>{{ v.year }}</td>
+              <td>{{ v.max_speed }} km/h</td>
+              <td>
+                <div class="fuel-bar-wrap">
+                  <div class="fuel-bar">
+                    <div class="fuel-fill {% if v.fuel_level < 25 %}low{% elif v.fuel_level < 50 %}medium{% endif %}"
+                         style="width:{{ v.fuel_level }}%"></div>
+                  </div>
+                  <span style="font-size:13px;color:var(--muted)">{{ v.fuel_level|int }}%</span>
+                </div>
+              </td>
+              <td>
+                <span class="status-badge status-{{ v.status }}" id="status-{{ v.id }}">
+                  {{ v.status|replace('_',' ') }}
+                </span>
+              </td>
+              <td>
+                <div class="action-btns">
+                  <a href="/vehicles/{{ v.id }}/detail" class="action-btn">View</a>
+                  <button class="action-btn" onclick="openStatusModal('{{ v.id }}', '{{ v.status }}')">Status</button>
+                  <button class="action-btn danger" onclick="deleteVehicle('{{ v.id }}')">Delete</button>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="7">
+                <div class="empty-state">
+                  <div class="empty-icon">🚗</div>
+                  <div>No vehicles found. Try adjusting your filters or add a new vehicle.</div>
+                </div>
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- Add Vehicle Modal -->
+  <div class="modal-overlay" id="add-modal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('add-modal')">×</button>
+      <div class="modal-title">Add Vehicle</div>
+      <div class="modal-error" id="add-error"></div>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label>Brand</label>
+          <input type="text" id="add-brand" placeholder="e.g. BMW">
+        </div>
+        <div class="form-field">
+          <label>Model</label>
+          <input type="text" id="add-model" placeholder="e.g. M3">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label>Year</label>
+          <input type="number" id="add-year" placeholder="2020" min="1990" max="2026">
+        </div>
+        <div class="form-field">
+          <label>Max Speed (km/h)</label>
+          <input type="number" id="add-speed" placeholder="250">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label>Fuel / Battery Level (%)</label>
+          <input type="number" id="add-fuel" placeholder="100" min="0" max="100">
+        </div>
+        <div class="form-field">
+          <label>Vehicle Type</label>
+          <select id="add-type" onchange="toggleTypeFields()">
+            <option value="Car">Car</option>
+            <option value="ElectricCar">Electric Car</option>
+            <option value="Truck">Truck</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Car fields -->
+      <div class="type-fields visible" id="car-fields">
+        <div class="form-field">
+          <label>Number of Doors</label>
+          <select id="add-doors">
+            <option value="2">2</option>
+            <option value="4" selected>4</option>
+            <option value="5">5</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Electric Car fields -->
+      <div class="type-fields" id="electric-fields">
+        <div class="form-row">
+          <div class="form-field">
+            <label>Battery (kWh)</label>
+            <input type="number" id="add-battery" placeholder="75">
+          </div>
+          <div class="form-field">
+            <label>Range (km)</label>
+            <input type="number" id="add-range" placeholder="400">
+          </div>
+        </div>
+      </div>
+
+      <!-- Truck fields -->
+      <div class="type-fields" id="truck-fields">
+        <div class="form-row">
+          <div class="form-field">
+            <label>Payload (tons)</label>
+            <input type="number" id="add-payload" placeholder="10">
+          </div>
+          <div class="form-field">
+            <label>Axles</label>
+            <input type="number" id="add-axles" placeholder="2" min="2">
+          </div>
+        </div>
+      </div>
+
+      <button class="submit-btn" onclick="submitAddVehicle()">Add Vehicle</button>
+    </div>
+  </div>
+
+  <!-- Status Modal -->
+  <div class="modal-overlay" id="status-modal">
+    <div class="modal" style="width:360px;padding:32px">
+      <button class="modal-close" onclick="closeModal('status-modal')">×</button>
+      <div class="modal-title">Change Status</div>
+      <div class="modal-error" id="status-error"></div>
+      <input type="hidden" id="status-vehicle-id">
+      <div class="form-field">
+        <label>New Status</label>
+        <select id="new-status">
+          <option value="available">Available</option>
+          <option value="in_use">In Use</option>
+          <option value="maintenance">Maintenance</option>
+        </select>
+      </div>
+      <button class="submit-btn" onclick="submitStatus()">Update Status</button>
+    </div>
+  </div>
+
+  <script>
+    let filterTimer;
+
+    function scheduleFilter() {
+      clearTimeout(filterTimer);
+      filterTimer = setTimeout(() => document.getElementById('filter-form').submit(), 600);
+    }
+
+    function openAddModal() {
+      document.getElementById('add-modal').classList.add('active');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+      document.getElementById('add-error') && (document.getElementById('add-error').classList.remove('visible'));
+      document.getElementById('status-error') && (document.getElementById('status-error').classList.remove('visible'));
+    }
+
+    function toggleTypeFields() {
+      const type = document.getElementById('add-type').value;
+      document.getElementById('car-fields').classList.toggle('visible', type === 'Car');
+      document.getElementById('electric-fields').classList.toggle('visible', type === 'ElectricCar');
+      document.getElementById('truck-fields').classList.toggle('visible', type === 'Truck');
+    }
+
+    async function submitAddVehicle() {
+      const type = document.getElementById('add-type').value;
+      const payload = {
+        type,
+        brand: document.getElementById('add-brand').value,
+        model: document.getElementById('add-model').value,
+        year: parseInt(document.getElementById('add-year').value),
+        max_speed: parseFloat(document.getElementById('add-speed').value),
+        fuel_level: parseFloat(document.getElementById('add-fuel').value || 100),
+      };
+      if (type === 'Car') payload.num_doors = parseInt(document.getElementById('add-doors').value);
+      if (type === 'ElectricCar') {
+        payload.battery_capacity_kwh = parseFloat(document.getElementById('add-battery').value || 75);
+        payload.range_km = parseFloat(document.getElementById('add-range').value || 400);
+      }
+      if (type === 'Truck') {
+        payload.payload_tons = parseFloat(document.getElementById('add-payload').value || 10);
+        payload.num_axles = parseInt(document.getElementById('add-axles').value || 2);
+      }
+
+      const errEl = document.getElementById('add-error');
+      try {
+        const res = await fetch('/api/vehicles', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errEl.textContent = data.error || 'Validation error';
+          errEl.classList.add('visible');
+          return;
+        }
+        closeModal('add-modal');
+        window.location.reload();
+      } catch (e) {
+        errEl.textContent = 'Network error';
+        errEl.classList.add('visible');
+      }
+    }
+
+    function openStatusModal(vehicleId, currentStatus) {
+      document.getElementById('status-vehicle-id').value = vehicleId;
+      document.getElementById('new-status').value = currentStatus;
+      document.getElementById('status-modal').classList.add('active');
+    }
+
+    async function submitStatus() {
+      const vehicleId = document.getElementById('status-vehicle-id').value;
+      const newStatus = document.getElementById('new-status').value;
+      const errEl = document.getElementById('status-error');
+      try {
+        const res = await fetch(`/api/vehicles/${vehicleId}/status`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({status: newStatus}),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errEl.textContent = data.error || 'Transition error';
+          errEl.classList.add('visible');
+          return;
+        }
+        closeModal('status-modal');
+        // Update badge in-place
+        const badge = document.getElementById(`status-${vehicleId}`);
+        if (badge) {
+          badge.className = `status-badge status-${newStatus}`;
+          badge.textContent = newStatus.replace('_', ' ');
+        }
+      } catch (e) {
+        errEl.textContent = 'Network error';
+        errEl.classList.add('visible');
+      }
+    }
+
+    async function deleteVehicle(vehicleId) {
+      if (!confirm('Delete this vehicle? This action cannot be undone.')) return;
+      try {
+        const res = await fetch(`/api/vehicles/${vehicleId}`, {method: 'DELETE'});
+        if (res.ok) {
+          const row = document.getElementById(`row-${vehicleId}`);
+          if (row) row.remove();
+        } else {
+          const data = await res.json();
+          alert(data.error || 'Delete failed');
+        }
+      } catch (e) {
+        alert('Network error');
+      }
+    }
+
+    // Close modal on overlay click
+    document.querySelectorAll('.modal-overlay').forEach(el => {
+      el.addEventListener('click', e => {
+        if (e.target === el) el.classList.remove('active');
+      });
+    });
+  </script>
+</body>
+</html>
